@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#04070d">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Point your phone at the sky to identify stars and planets.">
+<title>Star Finder</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#127756;</text></svg>">
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- Permission gate: everything is requested from one user tap,  -->
+<!-- because iOS 13+ only honours requestPermission() inside a    -->
+<!-- real user gesture.                                           -->
+<!-- ============================================================ -->
+<section id="gate" class="gate">
+  <div class="gate-inner">
+    <h1 class="gate-title">Star Finder</h1>
+    <p class="gate-sub">Point your phone at the sky to identify what you are looking at.</p>
+
+    <div id="insecure" class="banner banner-error" hidden>
+      <strong>Not a secure context.</strong>
+      <span>Camera and motion sensors need HTTPS (or <code>http://localhost</code>).
+      Opening this page over <code>http://</code> on a phone will not work — see the README
+      for a one-line HTTPS proxy.</span>
+    </div>
+
+    <button id="enable" class="btn-primary" type="button">Enable Motion &amp; Compass</button>
+    <p class="gate-hint">Grants camera, location and motion access. Nothing leaves your device.</p>
+
+    <ul id="status-list" class="status-list">
+      <li data-key="camera"><span class="dot"></span><span class="label">Camera</span><span class="detail">waiting</span></li>
+      <li data-key="location"><span class="dot"></span><span class="label">Location</span><span class="detail">waiting</span></li>
+      <li data-key="orientation"><span class="dot"></span><span class="label">Motion &amp; compass</span><span class="detail">waiting</span></li>
+      <li data-key="catalog"><span class="dot"></span><span class="label">Star catalog</span><span class="detail">waiting</span></li>
+    </ul>
+
+    <button id="continue" class="btn-secondary" type="button" hidden>Continue anyway</button>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- AR view                                                      -->
+<!-- ============================================================ -->
+<main id="ar" class="ar" hidden>
+  <video id="video" class="camera" playsinline autoplay muted></video>
+  <div id="nocam" class="nocam" hidden>Camera unavailable — sky matching still works.</div>
+
+  <svg class="crosshair" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <circle cx="50" cy="50" r="9" class="ch-ring"/>
+    <circle cx="50" cy="50" r="1.1" class="ch-dot"/>
+    <line x1="50" y1="34" x2="50" y2="43"  class="ch-tick"/>
+    <line x1="50" y1="57" x2="50" y2="66"  class="ch-tick"/>
+    <line x1="34" y1="50" x2="43" y2="50"  class="ch-tick"/>
+    <line x1="57" y1="50" x2="66" y2="50"  class="ch-tick"/>
+  </svg>
+
+  <!-- always-visible debug readout -->
+  <div id="hud" class="hud">
+    <div class="hud-row"><span class="k">AZ</span><span class="v" id="hud-az">—</span></div>
+    <div class="hud-row"><span class="k">ALT</span><span class="v" id="hud-alt">—</span></div>
+    <div class="hud-row"><span class="k">LAT/LON</span><span class="v" id="hud-pos">—</span></div>
+    <div class="hud-row"><span class="k">LST</span><span class="v" id="hud-lst">—</span></div>
+    <div class="hud-row hud-src"><span class="k">SRC</span><span class="v" id="hud-src">—</span></div>
+  </div>
+
+  <div id="warn" class="warn" hidden></div>
+
+  <!-- magnetic declination nudge: compasses read magnetic north, the sky is
+       referenced to true north; this closes the gap without shipping a WMM model -->
+  <div class="declination">
+    <button type="button" id="dec-minus" aria-label="Decrease heading offset">−</button>
+    <span id="dec-value">offset 0°</span>
+    <button type="button" id="dec-plus" aria-label="Increase heading offset">+</button>
+  </div>
+
+  <!-- bottom result card -->
+  <section id="card" class="card" aria-live="polite">
+    <div id="card-empty" class="card-empty">No object within view</div>
+    <div id="card-body" class="card-body" hidden>
+      <div class="card-head">
+        <h2 id="obj-name">—</h2>
+        <span id="obj-kind" class="badge">star</span>
+      </div>
+      <div id="obj-con" class="card-con">—</div>
+      <dl class="card-grid">
+        <div><dt>Magnitude</dt><dd id="obj-mag">—</dd></div>
+        <div><dt>Altitude</dt><dd id="obj-alt">—</dd></div>
+        <div><dt>Azimuth</dt><dd id="obj-az">—</dd></div>
+        <div><dt>Distance</dt><dd id="obj-dist">—</dd></div>
+      </dl>
+      <div class="card-foot"><span id="obj-sep">—</span> from crosshair</div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
