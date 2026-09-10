@@ -213,3 +213,4 @@ things to sanity-check outdoors:
 4. **Magnetometer quality.** Wave the phone in a figure-of-eight to force a
    recalibration if headings look erratic.
 5. **Sensor rate and battery** over a long session.
+test edit Thu Sep 10 14:45:42 IST 2026
